@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Striker — Rust Email Client</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#">&#9889; Striker</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/live-by-unix/Striker">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>Email, engineered in Rust.</h1>
+    <p class="tagline">Striker is a local-first, cross-platform desktop email
+    client supporting IMAP, SMTP, and JMAP — fast, private, and fully offline-capable.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/live-by-unix/Striker/releases">Download</a>
+      <a class="btn" href="https://github.com/live-by-unix/Striker">Source on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="section">
+  <div class="container">
+    <h2>Everything you need</h2>
+    <div class="grid">
+      <div class="card"><h3>Standard protocols</h3><p>IMAP with incremental UID sync, SMTP with STARTTLS, and JMAP session sync. No proprietary APIs, no backend.</p></div>
+      <div class="card"><h3>Local-first</h3><p>SQLite cache with FTS5 full-text search. Read mail offline, compose drafts offline, send when you're back.</p></div>
+      <div class="card"><h3>Private by design</h3><p>OS keychain credential storage, sanitized HTML rendering, remote-image blocking, and TLS everywhere.</p></div>
+      <div class="card"><h3>Unified inbox</h3><p>Multiple accounts and identities in one view, with conversation threading and per-folder unread counts.</p></div>
+      <div class="card"><h3>OAuth2 where required</h3><p>Authorization-code + PKCE for Gmail and Microsoft — bring your own OAuth client, tokens stay in the keychain.</p></div>
+      <div class="card"><h3>Truly cross-platform</h3><p>Windows, macOS, and Linux — x86_64 and ARM64 builds on every release.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <h2>The interface</h2>
+    <div class="mock" aria-label="Striker interface preview">
+      <div class="mock-sidebar"><div class="mock-item on">Unified Inbox</div><div class="mock-item">Inbox</div><div class="mock-item">Sent</div><div class="mock-item">Drafts</div><div class="mock-item">Archive</div></div>
+      <div class="mock-list"><div class="mock-row"><b>Alice</b><span>Quarterly report</span></div><div class="mock-row unread"><b>CI Bot</b><span>Build passed</span></div><div class="mock-row"><b>Team</b><span>Re: Launch plan</span></div><div class="mock-row"><b>News</b><span>Weekly digest</span></div></div>
+      <div class="mock-reader"><h4>Quarterly report</h4><p>Alice Example &lt;alice@example.com&gt;</p><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></div>
+    </div>
+    <p class="note">CSS-rendered preview — screenshots of the real app will be added to the docs.</p>
+  </div>
+</section>
+
+<section id="platforms" class="section">
+  <div class="container">
+    <h2>Platforms</h2>
+    <table>
+      <tr><th>Platform</th><th>Architectures</th><th>Formats</th></tr>
+      <tr><td>macOS</td><td>Apple Silicon, Intel</td><td>.dmg, .zip</td></tr>
+      <tr><td>Windows</td><td>x86_64, ARM64</td><td>.msi, .exe</td></tr>
+      <tr><td>Linux</td><td>x86_64, aarch64</td><td>.AppImage, .deb, .rpm, .tar.gz</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="install" class="section alt">
+  <div class="container">
+    <h2>Get started</h2>
+    <ol class="steps">
+      <li>Download Striker for your platform from <a href="https://github.com/live-by-unix/Striker/releases">Releases</a>.</li>
+      <li>Add an account — pick a provider preset or configure IMAP/SMTP manually.</li>
+      <li>For Gmail or Outlook, register a free OAuth client (see <a href="https://github.com/live-by-unix/Striker/blob/main/docs/accounts.md">docs/accounts.md</a>).</li>
+      <li>Striker syncs in the background and works offline from the local cache.</li>
+    </ol>
+    <p>Building from source? <code>cargo build --release</code> — see the
+    <a href="https://github.com/live-by-unix/Striker/blob/main/docs/development.md">development docs</a>.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>Striker is open source under the <a href="https://github.com/live-by-unix/Striker/blob/main/LICENSE">BSD 3-Clause License</a>.</p>
+    <p><a href="https://github.com/live-by-unix/Striker">GitHub</a> ·
+       <a href="https://github.com/live-by-unix/Striker/tree/main/docs">Docs</a> ·
+       <a href="https://github.com/live-by-unix/Striker/security">Security</a></p>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

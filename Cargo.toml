@@ -1,0 +1,74 @@
+[package]
+name = "striker"
+version = "1.0.0"
+edition = "2021"
+license = "BSD-3-Clause"
+authors = ["live-by-unix"]
+repository = "https://github.com/live-by-unix/Striker"
+description = "Striker - a modern, cross-platform, open-source desktop email client written in Rust. IMAP, SMTP, and JMAP."
+keywords = ["email", "imap", "smtp", "jmap", "client"]
+categories = ["email"]
+
+[dependencies]
+iced = { version = "0.13", features = ["svg", "image", "tokio"] }
+tokio = { version = "1", features = ["full"] }
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "chrono", "migrate", "macros"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+mail-parser = "0.9"
+mail-builder = "0.4"
+lettre = { version = "0.11", default-features = false, features = ["tokio1-native-tls", "builder", "smtp-transport", "tokio1", "hostname"] }
+async-imap = { version = "0.12", default-features = false, features = ["runtime-tokio", "tokio"] }
+tokio-rustls = "0.26"
+tokio-util = { version = "0.7", features = ["compat"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+oauth2 = { version = "4.4", features = ["reqwest"] }
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service"] }
+rustls = "0.23"
+webpki-roots = "0.26"
+rustls-pemfile = "2"
+url = "2"
+base64 = "0.22"
+percent-encoding = "2"
+rand = "0.8"
+sha2 = "0.10"
+hex = "0.4"
+walkdir = "2"
+directories = "5"
+open = "5"
+notify-rust = "4"
+html-escape = "0.2"
+regex-lite = "0.1"
+webbrowser = "0.8"
+rfd = "0.15"
+ron = "0.8"
+mime_guess = "2"
+mime = "0.3"
+encoding_rs = "0.8"
+isahc = "1.7"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+assert_cmd = "2"
+predicates = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = 3
+
+[profile.dev]
+opt-level = 1
+
+[workspace]
