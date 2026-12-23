@@ -30,15 +30,13 @@ pub struct AppSettings {
     pub custom_shortcuts: std::collections::HashMap<String, String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[derive(Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum ThemeMode {
     Light,
     Dark,
     #[default]
     System,
 }
-
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Signature {

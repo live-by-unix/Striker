@@ -197,8 +197,7 @@ impl SyncEngine {
                         if let Ok(parsed) = imap::parse_raw(&raw, &account.id, &mb.id, Some(uid)) {
                             // Preserve local-only flags (read state) for messages we already have.
                             if let Ok(Some(existing)) =
-                                repo::message_by_uid(&self.pool, &account.id, &mb.id, uid)
-                                    .await
+                                repo::message_by_uid(&self.pool, &account.id, &mb.id, uid).await
                             {
                                 let mut m = parsed.message;
                                 m.is_read = existing.is_read || m.is_read;
@@ -209,8 +208,7 @@ impl SyncEngine {
                                 imap::store_parsed(&self.pool, &parsed).await?;
                                 report.messages_added += 1;
                                 // Notify on new unread inbound mail.
-                                maybe_notify(&self.settings, account, &parsed.message)
-                                    .await;
+                                maybe_notify(&self.settings, account, &parsed.message).await;
                             }
                         }
                     }

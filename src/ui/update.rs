@@ -607,7 +607,9 @@ impl StrikerApp {
                 Task::none()
             }
             Msg::SetTextSetting(key, v) => {
-                if key == "default_signature" { self.settings.default_signature = v }
+                if key == "default_signature" {
+                    self.settings.default_signature = v
+                }
                 self.persist_settings();
                 Task::none()
             }
