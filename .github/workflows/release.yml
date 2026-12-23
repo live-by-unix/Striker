@@ -160,6 +160,7 @@ jobs:
           chmod +x /tmp/appimagetool
           /tmp/appimagetool --appimage-extract-and-run "$APPDIR" \
             "dist/striker-x86_64.AppImage" || true
+          rm -rf "$APPDIR"
 
       - name: Checksums
         shell: bash
