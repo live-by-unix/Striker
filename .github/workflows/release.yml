@@ -50,7 +50,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxcb-render0-dev libxcb-shape0-dev \
-            libxcb-xfixes0-dev libxkbcommon-dev libssl-dev pkg-config cmake \
+            libxcb-xfixes0-dev libxkbcommon-dev libssl-dev pkg-config cmake libdbus-1-dev \
             dpkg-dev file
 
       - name: Build release binary
