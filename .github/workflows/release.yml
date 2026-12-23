@@ -19,22 +19,16 @@ jobs:
         include:
           - target: aarch64-apple-darwin
             os: macos-14
-            pkg: dmg+zip
           - target: x86_64-apple-darwin
             os: macos-13
-            pkg: dmg+zip
           - target: x86_64-pc-windows-msvc
             os: windows-latest
-            pkg: zip
           - target: aarch64-pc-windows-msvc
             os: windows-11-arm
-            pkg: zip
           - target: x86_64-unknown-linux-gnu
             os: ubuntu-24.04
-            pkg: tar.gz+deb+appimage
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-24.04-arm
-            pkg: tar.gz
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -50,64 +44,140 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxcb-render0-dev libxcb-shape0-dev \
-            libxcb-xfixes0-dev libxkbcommon-dev libssl-dev pkg-config cmake libdbus-1-dev \
-            dpkg-dev file
+            libxcb-xfixes0-dev libxkbcommon-dev libssl-dev pkg-config cmake \
+            libdbus-1-dev dpkg-dev file curl zlib1g-dev
 
       - name: Build release binary
-        run: cargo build --release --target ${{ matrix.target }}
+        run: cargo build --release --target ${{ matrix.target }} --bins
 
-      - name: Package (Unix)
-        if: runner.os != 'Windows'
+      - name: Locate binary
+        id: bin
+        shell: bash
+        run: |
+          BIN=$(find "target/${{ matrix.target }}/release" -maxdepth 1 \
+            -type f -name 'striker*' ! -name '*.d' | head -1)
+          if [ -z "$BIN" ]; then BIN=$(find target/release -maxdepth 1 \
+            -type f -name 'striker*' ! -name '*.d' | head -1); fi
+          test -n "$BIN" || { echo "binary not found"; exit 1; }
+          echo "path=$BIN" >> "$GITHUB_OUTPUT"
+          echo "found: $BIN"
+
+      - name: Package macOS (.app + .zip + .dmg)
+        if: runner.os == 'macOS'
         shell: bash
         run: |
           set -e
-          BIN_DIR="target/${{ matrix.target }}/release"
+          mkdir -p dist app/Striker.app/Contents/{MacOS,Resources}
+          cp "${{ steps.bin.outputs.path }}" app/Striker.app/Contents/MacOS/striker
+          chmod +x app/Striker.app/Contents/MacOS/striker
+          cat > app/Striker.app/Contents/Info.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleName</key><string>Striker</string>
+            <key>CFBundleIdentifier</key><string>dev.striker.email</string>
+            <key>CFBundleVersion</key><string>1.0.0</string>
+            <key>CFBundleExecutable</key><string>striker</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+          </dict></plist>
+          PLIST
+          (cd app && zip -qr "../dist/striker-${{ matrix.target }}.zip" Striker.app)
+          mkdir -p dmgroot && cp -R app/Striker.app dmgroot/
+          ln -s /Applications dmgroot/Applications
+          hdiutil create -volname Striker -srcfolder dmgroot \
+            -ov -format UDZO "dist/striker-${{ matrix.target }}.dmg"
+
+      - name: Package Windows (.zip)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path "${{ steps.bin.outputs.path }}" `
+            -DestinationPath "dist/striker-${{ matrix.target }}.zip"
+
+      - name: Package Linux (tar.gz + deb + AppImage)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -e
           NAME="striker-${{ matrix.target }}"
           mkdir -p "dist/$NAME"
-          cp "$BIN_DIR/striker" "dist/$NAME/"
+          cp "${{ steps.bin.outputs.path }}" "dist/$NAME/striker"
+          chmod +x "dist/$NAME/striker"
           cp README.md LICENSE "dist/$NAME/" 2>/dev/null || true
-          cd dist/$NAME
-          tar -czf "../$NAME.tar.gz" .
-          cd ..
-          if [[ "${{ matrix.pkg }}" == *deb* ]]; then
-            mkdir -p pkgroot/usr/bin pkgroot/usr/share/applications \
-                     pkgroot/usr/share/icons/hicolor/256x256/apps
-            cp "$BIN_DIR/striker" pkgroot/usr/bin/
-            cat > pkgroot/usr/share/applications/striker.desktop <<'DSK'
+          tar -czf "dist/$NAME.tar.gz" -C "dist/$NAME" .
+          rm -rf "dist/$NAME"
+
+          # .deb package
+          PKGROOT=dist/debroot
+          mkdir -p "$PKGROOT/DEBIAN" "$PKGROOT/usr/bin" \
+                   "$PKGROOT/usr/share/applications"
+          cp "${{ steps.bin.outputs.path }}" "$PKGROOT/usr/bin/striker"
+          chmod +x "$PKGROOT/usr/bin/striker"
+          cat > "$PKGROOT/DEBIAN/control" <<'CTL'
+          Package: striker
+          Version: 1.0.0
+          Section: mail
+          Priority: optional
+          Architecture: PLACEHOLDER_ARCH
+          Maintainer: live-by-unix <https://github.com/live-by-unix>
+          Description: Local-first cross-platform email client
+           Striker is a modern desktop email client supporting IMAP, SMTP,
+           and JMAP with offline cache and unified inbox.
+          CTL
+          sed -i "s/PLACEHOLDER_ARCH/$(dpkg --print-architecture)/" \
+            "$PKGROOT/DEBIAN/control"
+          cat > "$PKGROOT/usr/share/applications/striker.desktop" <<'DSK'
           [Desktop Entry]
           Name=Striker
           Comment=Local-first email client
           Exec=striker
-          Icon=striker
           Type=Application
           Categories=Network;Email;
           DSK
-            dpkg-deb --build --root-owner-group pkgroot "striker_${{ github.ref_name }}_${{ matrix.target }}.deb" \
-              || mv pkgroot striker_deb_tmp
-          fi
-          cd ..
-          ls -la dist dist/$NAME
+          dpkg-deb --build --root-owner-group "$PKGROOT" \
+            "dist/striker_1.0.0_$(dpkg --print-architecture).deb"
+          rm -rf "$PKGROOT"
 
-      - name: Package (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
+      - name: Package Linux AppImage (best effort)
+        if: runner.os == 'Linux' && matrix.target == 'x86_64-unknown-linux-gnu'
+        continue-on-error: true
+        shell: bash
         run: |
-          $bin = "target/${{ matrix.target }}/release/striker.exe"
-          New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path $bin -DestinationPath "dist/striker-${{ matrix.target }}.zip"
+          set -e
+          APPDIR=dist/appdir
+          mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications"
+          cp "${{ steps.bin.outputs.path }}" "$APPDIR/usr/bin/striker"
+          printf '#!/bin/sh\nexec "$(dirname "$0")/usr/bin/striker" "$@"\n' \
+            > "$APPDIR/AppRun"
+          chmod +x "$APPDIR/AppRun" "$APPDIR/usr/bin/striker"
+          cat > "$APPDIR/striker.desktop" <<'DSK'
+          [Desktop Entry]
+          Name=Striker
+          Exec=striker
+          Type=Application
+          Categories=Network;Email;
+          DSK
+          curl -fsSL -o /tmp/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+          /tmp/appimagetool --appimage-extract-and-run "$APPDIR" \
+            "dist/striker-x86_64.AppImage" || true
 
       - name: Checksums
         shell: bash
         run: |
           cd dist
-          find . -type f ! -name 'SHA256SUMS' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          find . -maxdepth 1 -type f ! -name 'SHA256SUMS*' -print0 \
+            | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: striker-${{ matrix.target }}
-          path: dist/**
+          path: dist/*
 
   release:
     needs: build
@@ -121,10 +191,10 @@ jobs:
       - name: Flatten artifacts
         run: |
           mkdir -p release-assets
-          find artifacts -type f -exec cp {} release-assets/ \;
+          find artifacts -maxdepth 2 -type f -exec cp {} release-assets/ \;
           ls -la release-assets
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          files: release-assets/**
+          files: release-assets/*
           generate_release_notes: true
