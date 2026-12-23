@@ -17,10 +17,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - target: aarch64-apple-darwin
-            os: macos-15
-          - target: x86_64-apple-darwin
-            os: macos-15
           - target: x86_64-pc-windows-msvc
             os: windows-latest
           - target: aarch64-pc-windows-msvc
@@ -170,8 +166,8 @@ jobs:
         run: |
           cd dist
           find . -maxdepth 1 -type f ! -name 'SHA256SUMS*' -print0 \
-            | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
-          cat SHA256SUMS.txt
+            | sort -z | xargs -0 sha256sum > "SHA256SUMS-${{ matrix.target }}.txt"
+          cat "SHA256SUMS-${{ matrix.target }}.txt"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -179,8 +175,68 @@ jobs:
           name: striker-${{ matrix.target }}
           path: dist/*
 
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: apple-darwin
+
+      - name: Build release binaries
+        run: |
+          cargo build --release --target aarch64-apple-darwin --bins
+          cargo build --release --target x86_64-apple-darwin --bins
+
+      - name: Package macOS (.app + .zip + .dmg)
+        shell: bash
+        run: |
+          set -e
+          for TARGET in aarch64-apple-darwin x86_64-apple-darwin; do
+            BIN="target/$TARGET/release/striker"
+            test -f "$BIN" || { echo "missing $BIN"; exit 1; }
+            WORK="pkg-$TARGET"
+            mkdir -p "$WORK/Striker.app/Contents/MacOS" \
+                     "$WORK/Striker.app/Contents/Resources"
+            cp "$BIN" "$WORK/Striker.app/Contents/MacOS/striker"
+            chmod +x "$WORK/Striker.app/Contents/MacOS/striker"
+            cat > "$WORK/Striker.app/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleName</key><string>Striker</string>
+            <key>CFBundleIdentifier</key><string>dev.striker.email</string>
+            <key>CFBundleVersion</key><string>1.0.0</string>
+            <key>CFBundleExecutable</key><string>striker</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+          </dict></plist>
+          PLIST
+            (cd "$WORK" && zip -qr "striker-$TARGET.zip" Striker.app)
+            mkdir -p "$WORK/dmgroot" && cp -R "$WORK/Striker.app" "$WORK/dmgroot/"
+            ln -sfn /Applications "$WORK/dmgroot/Applications"
+            hdiutil create -volname Striker -srcfolder "$WORK/dmgroot" \
+              -ov -format UDZO "$WORK/striker-$TARGET.dmg"
+            rm -rf "$WORK/Striker.app" "$WORK/dmgroot"
+            (cd "$WORK" && find . -maxdepth 1 -type f ! -name 'SHA256SUMS*' \
+              -print0 | sort -z | xargs -0 sha256sum \
+              > "SHA256SUMS-$TARGET.txt")
+          done
+          mkdir -p dist
+          cp pkg-*/* dist/
+          rm -rf pkg-*
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: striker-apple-darwin
+          path: dist/*
+
   release:
-    needs: build
+    needs: [build, build-macos]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     steps:
