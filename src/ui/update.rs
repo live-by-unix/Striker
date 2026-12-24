@@ -908,7 +908,18 @@ impl StrikerApp {
                 )
             }
             View::Search => Task::none(),
-            View::Settings | View::AddAccount | View::Contacts => Task::none(),
+            View::Contacts => {
+                let pool = self.pool.clone();
+                Task::perform(
+                    async move {
+                        repo::search_contacts(&pool, "", 500)
+                            .await
+                            .map_err(|e| e.to_string())
+                    },
+                    Msg::ContactsLoaded,
+                )
+            }
+            View::Settings | View::AddAccount => Task::none(),
         }
     }
 

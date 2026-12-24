@@ -4,6 +4,17 @@ All notable changes to Striker are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-23
+
+### Fixed
+- The sidebar (including the **Add Account** button) is now always visible.
+  Previously, opening Settings or Add Account replaced the entire window
+  content and left no way to navigate back.
+- Settings view gained a **← Back** button; Add Account's Back/Cancel buttons
+  now return to the inbox instead of the Settings dead end.
+- The **Contacts** sidebar entry now renders a real contacts view (previously
+  it showed an empty message list) and loads contacts on demand.
+
 ## [1.0.0] - 2024-12-23
 
 ### Added

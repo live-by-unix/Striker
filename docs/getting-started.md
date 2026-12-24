@@ -13,7 +13,9 @@
 
 ## First-run tour
 
-- **Left pane**: accounts, unified inbox, and folders with unread counts.
+- **Left pane**: accounts, unified inbox, folders with unread counts, plus
+  Contacts, Add Account, and Settings — the sidebar stays visible on every
+  screen, so you can always navigate back to the inbox.
 - **Middle pane**: message list — sender, subject, snippet, date; unread and
   starred indicators; attachment badges.
 - **Right pane**: full message, sanitized HTML body, attachments, and

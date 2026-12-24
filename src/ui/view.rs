@@ -1,5 +1,6 @@
 use super::accounts_view;
 use super::composer;
+use super::contacts_view;
 use super::list;
 use super::reader;
 use super::settings_view;
@@ -12,13 +13,19 @@ use iced::{Element, Length};
 impl StrikerApp {
     pub fn view(&self) -> Element<'_, Msg> {
         let p = self.palette();
+        let sidebar = sidebar::view(self, p);
         let content = match &self.view {
             View::Settings => settings_view::view(self, p),
             View::AddAccount => accounts_view::view(self, p),
+            View::Contacts => contacts_view::view(self, p),
             _ => self.mail_view(p),
         };
 
-        let mut root = column![content, self.status_bar(p)].spacing(0);
+        let mut root = column![
+            row![sidebar, content].height(Length::Fill),
+            self.status_bar(p)
+        ]
+        .spacing(0);
 
         if self.composer.visible {
             root = root.push(composer::view(self, p));
@@ -35,7 +42,6 @@ impl StrikerApp {
     }
 
     fn mail_view(&self, p: Palette) -> Element<'_, Msg> {
-        let sidebar = sidebar::view(self, p);
         let list = list::view(self, p);
         let reader = if self.selected_message.is_some() || !self.thread.is_empty() {
             reader::view(self, p)
@@ -61,7 +67,7 @@ impl StrikerApp {
             .into()
         };
 
-        row![sidebar, list, reader].height(Length::Fill).into()
+        row![list, reader].height(Length::Fill).into()
     }
 
     fn status_bar(&self, p: Palette) -> Element<'_, Msg> {

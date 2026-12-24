@@ -16,7 +16,7 @@ pub fn view(app: &StrikerApp, p: Palette) -> Element<'_, Msg> {
 
     page = page.push(row![
         button(text("← Back").size(13))
-            .on_press(Msg::Select(View::Settings))
+            .on_press(Msg::Select(View::UnifiedInbox))
             .padding([6, 12]),
         Space::new(0.0, 0.0).width(12),
         text("Add Email Account").size(20).color(p.fg),
@@ -142,7 +142,7 @@ pub fn view(app: &StrikerApp, p: Palette) -> Element<'_, Msg> {
             }),
         Space::new(0.0, 0.0).width(12),
         button(text("Cancel").size(13))
-            .on_press(Msg::Select(View::Settings))
+            .on_press(Msg::Select(View::UnifiedInbox))
             .padding([8, 16]),
     ]);
     page = page.push(Space::new(0.0, 0.0).height(40));

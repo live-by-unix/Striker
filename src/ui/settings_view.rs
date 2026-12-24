@@ -10,7 +10,16 @@ pub fn view(app: &StrikerApp, p: Palette) -> Element<'_, Msg> {
     let s = &app.settings;
     let mut page = column![].spacing(16).padding(24).width(Length::Fill);
 
-    page = page.push(text("Settings").size(22).color(p.fg));
+    page = page.push(
+        row![
+            button(text("← Back").size(13))
+                .on_press(Msg::Select(View::UnifiedInbox))
+                .padding([6, 12]),
+            Space::new(0.0, 0.0).width(12),
+            text("Settings").size(22).color(p.fg),
+        ]
+        .align_y(iced::alignment::Vertical::Center),
+    );
 
     // Appearance
     page = page.push(section("Appearance", p));
